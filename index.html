@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>2026-2027 전남 AI 융합교육 중심고등학교 해커톤 모둠 편성기</title>
-<meta name="claude:search" content="학생 명단으로 해커톤 모둠을 무작위로 짜는 웹앱입니다. 구글 시트에서 명단을 불러오거나 붙여 넣고, 학교 겹침, 여학생, 프로그래밍 능력, 기획능력, 학년 조건을 골라 편성합니다. 파란 머리띠 아래에 모둠 카드가 놓이며, 학생 맞바꾸기와 발표용 화면이 있습니다. 조 편성기, 팀 나누기, 랜덤 모둠.">
+<meta name="claude:search" content="학생 명단으로 해커톤 모둠을 무작위로 짜는 웹앱입니다. 구글 시트에서 명단을 불러오거나 붙여 넣고, 학교 겹침, 여학생, 프로그래밍 능력, 기획능력, 학년 조건을 골라 편성합니다. 노란 머리띠 아래에 모둠 카드가 놓이며, 학생 맞바꾸기와 발표용 화면이 있습니다. 조 편성기, 팀 나누기, 랜덤 모둠.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1424);--ink:light-dark(#10192b,#eef2fb);--mute:light-dark(#55607a,#a5b0c8);--band:light-dark(#1646c8,#12318c);--panel:light-dark(#fff,#16213a);--line:light-dark(#cfd7e8,#33415f);--soft:light-dark(#eaf0ff,#1c2a4b);--ok:light-dark(#0b7a43,#5fd699);--bad:light-dark(#c4212f,#ff8c93);--key:#a5f06a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#14213d;--mute:#5b6275;--band:#002060;--sun:#fbbf1c;--panel:#fff;--line:#e6dab4;--soft:#fff5d6;--ok:#0b7a43;--bad:#c4212f;--key:#ffe93b;
+--b1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M0 0H24V24H18V6H0Z' fill='%23fff'/%3E%3C/svg%3E");--b2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M0 0H6V18H24V24H0Z' fill='%23ffe93b'/%3E%3C/svg%3E");
+--b3:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 32'%3E%3Cpath d='M4 0L20 16L4 32L0 28L12 16L0 4Z' fill='%23fff'/%3E%3C/svg%3E");--b4:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23ffe93b'/%3E%3C/svg%3E");--b5:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Cpath d='M16 0V22L0 11Z' fill='%23fff'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
-h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1,h2,h3{font-family:Jua,"배달의민족 주아","BM JUA_TTF","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
 h2{font-size:26px}p{margin:0}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
 select,input[type=text],textarea{min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 10px}
-:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+:focus-visible{outline:3px solid #2563ff;outline-offset:2px}
 .w{max-width:1240px;margin:auto;padding-inline:16px}
 .scroll{overflow-x:auto}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*:not(.bit,.pop,#cd b),*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,27 +26,27 @@ select,input[type=text],textarea{min-height:44px;width:100%;border:1px solid var
 </head>
 <body>
 <style>
-.top{background:var(--band);color:#fff;padding-block:24px 26px}
-.top h1{font-size:clamp(26px,3.6vw,44px);text-wrap:balance}
+.top{background:var(--b1) right 22px top 22px/30px no-repeat,var(--b4) right 90px top 34px/18px no-repeat,var(--b3) right 40px bottom 62px/18px no-repeat,var(--b5) right 100px bottom 26px/16px no-repeat,var(--sun);color:var(--band);padding-block:24px 26px}
+.top h1{font-size:clamp(24px,2.9vw,38px);text-wrap:balance;display:inline-block;background:var(--band);color:#fff;padding:.32em .5em .26em;margin-right:110px}
 .head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-.head p{opacity:.9;margin-top:6px}
+.head p{font-weight:700;margin-top:10px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,230px),1fr));gap:12px;margin-top:20px}
-.opts label{display:block;font-size:14px}
+.opts label{display:block;font-size:14px;font-weight:700}
 .opts select{margin-top:4px;background:#fff;color:#10192b;border:0}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.acts button{border-color:#ffffff80;background:transparent;color:#fff}
-.acts .go{background:var(--key);color:#10250a;border:0;font:400 22px "Do Hyeon","Noto Sans KR",sans-serif;padding-inline:28px;min-height:52px}
+.acts button{border:2px solid var(--band);background:#ffffff8c;color:var(--band);font-weight:700}
+.acts .go{background:#fff;color:var(--band);font:400 22px Jua,"배달의민족 주아","BM JUA_TTF","Noto Sans KR",sans-serif;padding-inline:28px;min-height:52px}
 .acts button:not(.go){min-height:52px}
-.acts #start{background:#ffd84d;color:#2b2000}
-#cd{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0c1c4de6;color:#ffd84d;font:400 min(60vh,60vw)/1 "Do Hyeon","Noto Sans KR",sans-serif}
+.acts #start{background:var(--band);color:var(--key)}
+#cd{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#fbbf1cf2;color:var(--band);font:400 min(60vh,60vw)/1 Jua,"배달의민족 주아","BM JUA_TTF","Noto Sans KR",sans-serif}
 #cd b{font-weight:400;animation:boom .8s both}@keyframes boom{from{opacity:0;transform:scale(2.4)}35%{opacity:1;transform:scale(1)}to{opacity:.5;transform:scale(.85)}}
 .bit{position:fixed;top:-20px;z-index:8;width:12px;height:18px;pointer-events:none;animation:fall var(--d) linear var(--w) both}
 @keyframes fall{to{transform:translate(var(--x),110vh) rotate(900deg)}}
 div.st.q{--c:var(--line)}.st.q b{color:var(--mute)}
 .st.pop{animation:hit .5s both}@keyframes hit{from{background:#ffd84d;transform:scale(1.12)}}
-.team.now{outline:4px solid #f59e0b;outline-offset:2px}
+.team.now{outline:6px solid var(--sun);outline-offset:2px}
 .hide{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px}
-.hide label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.hide input{width:22px;height:22px;accent-color:var(--key)}
+.hide label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.hide input{width:22px;height:22px;accent-color:var(--band)}.hide{font-weight:700}
 .noop .opts,.show .hide,.noab .st span.ab,.noab #list :is(th,td):is(:nth-child(5),:nth-child(6)){display:none}
 </style>
 <header class="top"><div class="w">
@@ -70,10 +71,10 @@ div.st.q{--c:var(--line)}.st.q b{color:var(--mute)}
 .tip{color:var(--mute);font-size:15px;min-height:24px;margin-bottom:14px}
 #teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
 .team{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.team header{display:flex;align-items:center;gap:8px;background:var(--soft);padding:6px 8px 6px 14px}
+.team header{display:flex;align-items:center;gap:8px;background:var(--band);color:#fff;padding:6px 8px 6px 14px}
 .team h3{font-size:22px;flex:1}
-.team header button{font-size:14px;padding:0 12px;background:transparent}
-.team header button[aria-pressed=true]{background:var(--band);color:#fff}
+.team header button{font-size:14px;padding:0 12px;background:transparent;border-color:#ffffff80}
+.team header button[aria-pressed=true]{background:var(--key);color:var(--band)}
 .st{display:grid;grid-template-columns:12px 1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 14px;background:transparent}
 .st i{width:12px;height:12px;border-radius:3px;background:var(--c)}
 .st .me{grid-column:2}.st b{font-size:17px}.st span{font-size:14px;color:var(--mute)}
@@ -85,17 +86,17 @@ div.st.q{--c:var(--line)}.st.q b{color:var(--mute)}
 .show .st{pointer-events:none}.show .st b{font-size:22px}.show .st span{font-size:17px}.show .team h3{font-size:28px;padding-block:8px}
 </style>
 <style>
-#stage{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0c1c4d;color:#fff}
+#stage{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;color:var(--band);background:var(--b1) right 36px top 100px/64px no-repeat,var(--b2) left 36px bottom 110px/64px no-repeat,var(--b4) 62% 13%/40px no-repeat,var(--b3) 94% 52%/36px no-repeat,var(--b5) 54% 90%/34px no-repeat,var(--b4) 5% 34%/26px no-repeat,var(--sun)}
 #stage[open]{display:grid;grid-template-rows:auto 1fr auto}
 #stage .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:16px 24px}
-#stage button{min-height:52px;background:transparent;color:#fff;border-color:#ffffff80}
-#stage #s-next{background:var(--key);color:#10250a;border:0;font:400 24px "Do Hyeon","Noto Sans KR",sans-serif;padding-inline:32px}
+#stage button{min-height:52px;background:#ffffff8c;color:var(--band);border:2px solid var(--band);font-weight:700}#s-pos{font-weight:700;font-size:20px}
+#stage #s-next{background:var(--band);color:var(--key);font:400 24px Jua,"배달의민족 주아","BM JUA_TTF","Noto Sans KR",sans-serif;padding-inline:32px}
 #s-body{overflow:auto;display:grid;align-content:center;justify-items:center;gap:3vh;padding:8px 24px;text-align:center}
-#s-body h2{font-size:clamp(48px,11vh,120px);color:var(--key)}
-#s-body ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:20px;justify-content:center;max-width:1500px}
-#s-body li{background:#ffffff1c;border-radius:16px;padding:22px 30px;min-width:min(100%,250px);}#s-body li.q{opacity:.6}#s-body li.pop{animation:pop .5s both}
+#s-body h2{font-size:clamp(48px,11vh,120px);background:var(--band);color:#fff;padding:.16em .5em .08em}
+#s-body ul{width:100%;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:20px;justify-content:center;max-width:1500px}
+#s-body li{background:#fff;box-shadow:0 6px 0 #00206026;border-radius:16px;padding:22px 30px;min-width:min(100%,250px);}#s-body li.q{opacity:.6}#s-body li.pop{animation:pop .5s both}
 #s-body b{display:block;font-size:clamp(30px,6vh,60px);line-height:1.2}#s-body li span{font-size:clamp(17px,2.8vh,28px);opacity:.88}
-@keyframes pop{from{background:#ffd84d;transform:scale(1.25)}}
+@keyframes pop{from{background:var(--key);transform:scale(1.25)}}
 </style>
 <div id="cd" aria-hidden="true" hidden></div>
 <dialog id="stage" aria-label="모둠 공개">
