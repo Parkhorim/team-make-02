@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2026-2027 전남 AI 융합교육 중심고등학교 해커톤 모둠 편성기</title>
+<meta name="claude:search" content="학생 명단으로 해커톤 모둠을 무작위로 짜는 웹앱입니다. 구글 시트에서 명단을 불러오거나 붙여 넣고, 학교 겹침, 여학생, 프로그래밍 능력, 기획능력, 학년 조건을 골라 편성합니다. 파란 머리띠 아래에 모둠 카드가 놓이며, 학생 맞바꾸기와 발표용 화면이 있습니다. 조 편성기, 팀 나누기, 랜덤 모둠.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1424);--ink:light-dark(#10192b,#eef2fb);--mute:light-dark(#55607a,#a5b0c8);--band:light-dark(#1646c8,#12318c);--panel:light-dark(#fff,#16213a);--line:light-dark(#cfd7e8,#33415f);--soft:light-dark(#eaf0ff,#1c2a4b);--ok:light-dark(#0b7a43,#5fd699);--bad:light-dark(#c4212f,#ff8c93);--key:#a5f06a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:26px}p{margin:0}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=text],textarea{min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 10px}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*:not(.bit,.pop,#cd b),*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff;padding-block:24px 26px}
+.top h1{font-size:clamp(26px,3.6vw,44px);text-wrap:balance}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.head p{opacity:.9;margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,230px),1fr));gap:12px;margin-top:20px}
+.opts label{display:block;font-size:14px}
+.opts select{margin-top:4px;background:#fff;color:#10192b;border:0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.acts button{border-color:#ffffff80;background:transparent;color:#fff}
+.acts .go{background:var(--key);color:#10250a;border:0;font:400 22px "Do Hyeon","Noto Sans KR",sans-serif;padding-inline:28px;min-height:52px}
+.acts button:not(.go){min-height:52px}
+.acts #start{background:#ffd84d;color:#2b2000}
+#cd{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0c1c4de6;color:#ffd84d;font:400 min(60vh,60vw)/1 "Do Hyeon","Noto Sans KR",sans-serif}
+#cd b{font-weight:400;animation:boom .8s both}@keyframes boom{from{opacity:0;transform:scale(2.4)}35%{opacity:1;transform:scale(1)}to{opacity:.5;transform:scale(.85)}}
+.bit{position:fixed;top:-20px;z-index:8;width:12px;height:18px;pointer-events:none;animation:fall var(--d) linear var(--w) both}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(900deg)}}
+div.st.q{--c:var(--line)}.st.q b{color:var(--mute)}
+.st.pop{animation:hit .5s both}@keyframes hit{from{background:#ffd84d;transform:scale(1.12)}}
+.team.now{outline:4px solid #f59e0b;outline-offset:2px}
+.hide{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px}
+.hide label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.hide input{width:22px;height:22px;accent-color:var(--key)}
+.noop .opts,.show .hide,.noab .st span.ab,.noab #list :is(th,td):is(:nth-child(5),:nth-child(6)){display:none}
+</style>
+<header class="top"><div class="w">
+  <div class="head"><div><h1>2026-2027 전남 AI 융합교육 중심고등학교 해커톤 모둠 편성기</h1><p id="count" role="status">명단을 불러오는 중입니다</p></div></div>
+  <div class="opts">
+    <label>모둠 인원<select id="o-size"><option value="2">2명</option><option value="3">3명</option><option value="4" selected>4명 (기본)</option><option value="5">5명</option><option value="6">6명</option><option value="7">7명</option><option value="8">8명</option></select></label>
+    <label>남는 학생<select id="o-rest"><option value="small">한 명 적은 모둠 만들기</option><option value="big">한 명 많은 모둠 만들기</option></select></label>
+    <label>같은 학교<select id="o-school"><option value="1">한 모둠에 중복 금지</option><option value="0">상관없음</option></select></label>
+    <label>성별<select id="o-girl"><option value="1">남학생만 있는 모둠 금지</option><option value="0">상관없음</option></select></label>
+    <label>프로그래밍 능력<select id="o-prog"><option value="fall">상 우선, 모자라면 중상</option><option value="top">상만 인정</option><option value="0">상관없음</option></select></label>
+    <label>기획능력<select id="o-plan"><option value="1">상을 고르게 나누기</option><option value="0">상관없음</option></select></label>
+    <label>학년별 구성 (추가 옵션)<select id="o-grade"><option value="none">사용 안 함</option><option value="same">같은 학년끼리 최대한</option><option value="even">학년을 최대한 고르게</option><option value="mix">두 학년을 섞기</option></select></label>
+  </div>
+  <div class="acts"><button class="go" id="go" disabled>모둠 짜기</button><button class="go" id="start" disabled>▶ 시작</button><button id="undo" disabled>되돌리기</button><button id="draw" disabled>한 모둠씩 공개</button><button id="show" disabled aria-pressed="false">발표용 화면</button><button id="copy" disabled>표로 복사</button><button id="csv" hidden disabled>CSV 저장</button></div>
+  <div class="hide"><label><input type="checkbox" id="h-st" checked>시작 전 학생 숨기기</label><label><input type="checkbox" id="h-ab" checked>능력치 숨기기</label><label><input type="checkbox" id="h-op">편성 옵션 숨기기</label><label><input type="checkbox" id="h-snd" checked>효과음</label></div>
+</div></header>
+
+<style>
+.res{padding-block:24px 36px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:6px;font-weight:700}
+.sum .ok{color:var(--ok)}.sum .bad{color:var(--bad)}.sum .mid{color:var(--mute)}
+.tip{color:var(--mute);font-size:15px;min-height:24px;margin-bottom:14px}
+#teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.team{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.team header{display:flex;align-items:center;gap:8px;background:var(--soft);padding:6px 8px 6px 14px}
+.team h3{font-size:22px;flex:1}
+.team header button{font-size:14px;padding:0 12px;background:transparent}
+.team header button[aria-pressed=true]{background:var(--band);color:#fff}
+.st{display:grid;grid-template-columns:12px 1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 14px;background:transparent}
+.st i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.st .me{grid-column:2}.st b{font-size:17px}.st span{font-size:14px;color:var(--mute)}
+.st em{font-style:normal}.st span.ab{text-align:end;font-size:14px;color:var(--ink)}.st .ab u{text-decoration:none;font-weight:700;color:var(--ok)}
+.st[aria-pressed=true]{background:#ffe08a;color:#10192b}.st[aria-pressed=true] span{color:#3a3a3a}.st[aria-pressed=true] u{color:#0b5f35}
+.warn{padding:8px 14px;border-top:1px solid var(--line);color:var(--bad);font-size:14px;font-weight:700}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:40px 20px;text-align:center;color:var(--mute)}
+.show .ab,.show .warn,.show .team header button,.show .tip,.show .opts,.show .sum,.show .low{display:none}
+.show .st{pointer-events:none}.show .st b{font-size:22px}.show .st span{font-size:17px}.show .team h3{font-size:28px;padding-block:8px}
+</style>
+<style>
+#stage{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0c1c4d;color:#fff}
+#stage[open]{display:grid;grid-template-rows:auto 1fr auto}
+#stage .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:16px 24px}
+#stage button{min-height:52px;background:transparent;color:#fff;border-color:#ffffff80}
+#stage #s-next{background:var(--key);color:#10250a;border:0;font:400 24px "Do Hyeon","Noto Sans KR",sans-serif;padding-inline:32px}
+#s-body{overflow:auto;display:grid;align-content:center;justify-items:center;gap:3vh;padding:8px 24px;text-align:center}
+#s-body h2{font-size:clamp(48px,11vh,120px);color:var(--key)}
+#s-body ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:20px;justify-content:center;max-width:1500px}
+#s-body li{background:#ffffff1c;border-radius:16px;padding:22px 30px;min-width:min(100%,250px);}#s-body li.q{opacity:.6}#s-body li.pop{animation:pop .5s both}
+#s-body b{display:block;font-size:clamp(30px,6vh,60px);line-height:1.2}#s-body li span{font-size:clamp(17px,2.8vh,28px);opacity:.88}
+@keyframes pop{from{background:#ffd84d;transform:scale(1.25)}}
+</style>
+<div id="cd" aria-hidden="true" hidden></div>
+<dialog id="stage" aria-label="모둠 공개">
+  <div class="bar"><span id="s-pos"></span><button id="s-close">닫기</button></div>
+  <div id="s-body" aria-live="polite"></div>
+  <div class="bar"><button id="s-prev">이전</button><button id="s-next">1모둠 공개</button></div>
+</dialog>
+<main class="res w" id="res">
+  <div class="sum" id="sum" role="status"></div>
+  <p class="tip" id="tip"></p>
+  <div id="teams"><p class="empty" style="grid-column:1/-1">명단이 들어오면 여기에 모둠이 놓입니다</p></div>
+</main>
+
+<style>
+.low{background:var(--soft);padding-block:32px 44px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:36px}
+.chk{list-style:none;margin:14px 0 0;padding:0}.chk li{padding:10px 0;border-top:1px solid var(--line)}
+.chk b{display:block}.chk .bad b{color:var(--bad)}.chk .ok b{color:var(--ok)}
+.src{display:grid;gap:10px;margin-top:14px}.src .r{display:flex;flex-wrap:wrap;gap:10px}
+.src small{font-size:14px;color:var(--mute)}
+#list{margin-top:26px}#list table{width:100%;border-collapse:collapse;background:var(--panel);font-size:15px}
+#list th,#list td{border:1px solid var(--line);padding:4px 8px;text-align:start;white-space:nowrap}
+#list select{min-height:36px;padding:2px 4px;font-size:15px;border:0;background:transparent}
+#list tr.out td:not(:first-child){opacity:.4}#list input{width:22px;height:22px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+</style>
+<section class="low"><div class="w">
+  <div class="two">
+    <div><h2>이 명단으로 되는 조건</h2><ul class="chk" id="chk"></ul></div>
+    <div><h2>명단 가져오기</h2>
+      <div class="src">
+        <label for="file">엑셀(.xlsx) 또는 CSV 파일에서 가져오기</label><input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt">
+        <label for="url">구글 시트 주소</label><input type="text" id="url" value="" placeholder="https://docs.google.com/spreadsheets/d/…">
+        <label for="tab">시트 탭 이름</label><input type="text" id="tab" value="참가학생 명단">
+        <div class="r"><button id="load">시트에서 다시 불러오기</button></div>
+        <small id="local" hidden>이 화면에서는 구글 시트를 바로 불러올 수 없습니다. 시트에서 파일 → 다운로드 → Microsoft Excel로 받아 위 칸에서 고르거나, 아래에 붙여 넣어 주세요.</small>
+        <p id="msg" role="status"></p>
+        <label for="paste">또는 시트에서 제목 줄까지 복사해 붙여 넣기</label>
+        <textarea id="paste" rows="4" placeholder="학교명 · 학생명 · 학년 · 기획능력 · 프로그래밍 능력 · 성별"></textarea>
+        <div class="r"><button id="use">붙여 넣은 명단 쓰기</button><button id="wipe">이 브라우저에서 명단 지우기</button></div>
+        <small>명단과 편성 결과는 이 브라우저에만 저장되고, 페이지 안에는 학생 이름이 들어 있지 않습니다. 능력치를 숨긴 동안에는 복사와 저장에서도 능력치가 빠지고, 발표용 화면에서는 성별까지 빠집니다.</small>
+      </div>
+    </div>
+  </div>
+  <details id="list"><summary>학생 명단 보기 · 결석 처리 · 능력 고치기(능력치 숨기기를 풀면 보임)</summary><div class="scroll"><table><thead><tr><th>참가</th><th>학생명</th><th>학교명</th><th>학년</th><th>기획</th><th>프로그래밍</th><th>성별</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</div></section>
+
+<script id="engine">
+const LV={상:5,중상:4,중:3,중하:2,하:1};
+const cnt=(a,f)=>{const m={};a.forEach(x=>{const k=f(x);m[k]=(m[k]||0)+1});return m};
+const maxOf=m=>Math.max(0,...Object.values(m));
+function teamSizes(n,o){
+  if(!n)return[];
+  const big=o.rest==='big',T=Math.max(1,big?Math.floor(n/o.size):Math.ceil(n/o.size));
+  return Array.from({length:T},(_,i)=>Math.floor(n/T)+(i<n%T?1:0));
+}
+// 한 모둠의 어긋난 정도: 큰 값일수록 꼭 지킬 조건
+function issues(t,o){
+  const r={dup:0,girl:0,top:0,skill:0};
+  if(o.school){const m=cnt(t,s=>s.school);r.dup=t.length-Object.keys(m).length}
+  if(o.girl&&!t.some(s=>s.sex==='여'))r.girl=1;
+  if(o.prog!=='0'){const best=Math.max(0,...t.map(s=>LV[s.prog]||0));if(best<5)r.top=1;if(best<4)r.skill=1}
+  return r;
+}
+// 전체 학년 비율대로 나눴을 때와의 차이(학년별)
+const gradeGap=(t,ratio)=>{const m=cnt(t,s=>s.grade);return Object.keys(ratio).map(k=>Math.abs((m[k]||0)-t.length*ratio[k]))};
+const gradeRatio=list=>{const m=cnt(list,s=>s.grade);for(const k in m)m[k]/=list.length;return m};
+function cost(t,o,avg){
+  const r=issues(t,o);let c=r.dup*200000+r.girl*150000; // 금지 조건: 다른 조건을 모두 합친 것보다 크게
+  if(o.prog==='top')c+=r.top*3000;else if(o.prog==='fall')c+=r.skill*3000+r.top*600;
+  if(o.plan&&!t.some(s=>s.plan==='상'))c+=60;
+  if(o.plan)c+=8*Math.abs(t.reduce((a,s)=>a+(LV[s.plan]||0),0)/t.length-avg.plan);
+  if(o.prog!=='0')c+=12*Math.abs(t.reduce((a,s)=>a+(LV[s.prog]||0),0)/t.length-avg.prog);
+  if(o.grade==='even')c+=400*gradeGap(t,avg.grade).reduce((a,d)=>a+d*d,0);
+  else if(o.grade!=='none'){const m=cnt(t,s=>s.grade),less=t.length-maxOf(m);c+=o.grade==='same'?(less?120+20*less:0):(less?0:150)}
+  return c;
+}
+function solve(list,o,locked=[],rnd=Math.random){
+  const L=locked.filter(Boolean),inL=new Set(L.flat().map(s=>s.id)),free=list.filter(s=>!inL.has(s.id));
+  const all=teamSizes(list.length,o),left=[...all];
+  L.forEach(t=>{let i=left.indexOf(t.length);if(i<0)i=0;left.splice(i,1)});
+  const T=left.length;if(!T||!free.length)return{teams:[],cost:0};
+  const base=Math.floor(free.length/T),sizes=left.map((_,i)=>base+(i<free.length%T?1:0));
+  const mean=k=>list.reduce((a,s)=>a+(LV[s[k]]||0),0)/list.length,avg={plan:mean('plan'),prog:mean('prog'),grade:gradeRatio(list)};
+  let best=null;
+  for(let run=0;run<6;run++){
+    const p=[...free];for(let i=p.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
+    let k=0;const ts=sizes.map(n=>p.slice(k,k+=n)),cs=ts.map(t=>cost(t,o,avg));let sum=cs.reduce((a,b)=>a+b,0);
+    const keep=()=>{if(!best||sum<best.cost-1e-9)best={cost:sum,teams:ts.map(t=>[...t])}};keep();
+    const N=26000;
+    if(T>1)for(let n=0;n<N;n++){
+      const temp=900*Math.pow(.004,n/N),a=Math.floor(rnd()*T);let b=Math.floor(rnd()*(T-1));if(b>=a)b++;
+      const i=Math.floor(rnd()*ts[a].length),j=Math.floor(rnd()*ts[b].length);
+      [ts[a][i],ts[b][j]]=[ts[b][j],ts[a][i]];
+      const ca=cost(ts[a],o,avg),cb=cost(ts[b],o,avg),d=ca+cb-cs[a]-cs[b];
+      if(d<=0||rnd()<Math.exp(-d/temp)){cs[a]=ca;cs[b]=cb;sum+=d;if(sum<best.cost-1e-9)keep()}
+      else[ts[a][i],ts[b][j]]=[ts[b][j],ts[a][i]];
+    }
+  }
+  return best;
+}
+// 뒤늦게 온 학생이 들어갈 모둠: 금지 조건을 먼저 지키고, 그다음 인원이 적은 모둠
+function place(teams,s,o){
+  const list=[...teams.flat(),s],mean=k=>list.reduce((a,x)=>a+(LV[x[k]]||0),0)/list.length,avg={plan:mean('plan'),prog:mean('prog'),grade:gradeRatio(list)};
+  let at=-1,best=Infinity;
+  teams.forEach((t,i)=>{const c=cost([...t,s],o,avg)-cost(t,o,avg)+t.length*20000;if(c<best){best=c;at=i}});
+  return at;
+}
+function check(list,o){
+  const T=teamSizes(list.length,o).length,out=[],add=(ok,h,d)=>out.push({ok,h,d});
+  const sc=cnt(list,s=>s.school),g=list.filter(s=>s.sex==='여').length,top=list.filter(s=>s.prog==='상').length,mid=list.filter(s=>s.prog==='중상').length;
+  const ms=maxOf(sc),big=Object.keys(sc).filter(k=>sc[k]===ms).join(', '),per=Math.max(...teamSizes(list.length,o));
+  const okS=ms<=T&&Object.keys(sc).length>=per;
+  add(okS,'같은 학교 겹치지 않기: '+(okS?'가능':'불가능'),`가장 많은 학교가 ${ms}명(${big}), 모둠은 ${T}개입니다.`);
+  add(g>=T,'남학생만 있는 모둠 없애기: '+(g>=T?'가능':'불가능'),`여학생 ${g}명, 모둠 ${T}개입니다.`);
+  if(top>=T)add(true,"프로그래밍 '상' 1명 이상: 가능",`'상' ${top}명, 모둠 ${T}개입니다.`);
+  else add(false,"프로그래밍 '상' 1명 이상: 불가능",`'상'이 ${top}명뿐이라 ${T-top}개 모둠에는 넣을 수 없습니다. `+(top+mid>=T?`'중상' ${mid}명까지 쓰면 모든 모둠에 1명씩 가능합니다.`:`'중상' ${mid}명을 더해도 모자랍니다.`));
+  const gr=Object.entries(cnt(list,s=>s.grade)).sort();
+  if(gr.length>1){
+    let all=true;
+    const d=gr.map(([k,n])=>{const L=list.filter(s=>s.grade===k),t=teamSizes(n,o).length,m=maxOf(cnt(L,s=>s.school)),w=L.filter(s=>s.sex==='여').length,h=L.filter(s=>s.prog==='상'||(o.prog==='fall'&&s.prog==='중상')).length,no=[];
+      const kinds=Object.keys(cnt(L,s=>s.school)).length,pz=Math.max(...teamSizes(n,o));
+      if(o.school&&(m>t||kinds<pz))no.push(m>t?`한 학교에 ${m}명`:`학교가 ${kinds}곳뿐`);if(o.girl&&w<t)no.push(`여학생 ${w}명`);if(o.prog!=='0'&&h<t)no.push(`프로그래밍 기준 충족 ${h}명`);
+      if(no.length)all=false;return`${k} ${n}명(모둠 ${t}개 필요): ${no.length?no.join(', ')+'이라 불가능':'가능'}`});
+    add(all,'학년을 완전히 나누기: '+(all?'가능':'지금 조건으로는 불가능'),d.join(' / ')+(all?'':". 대신 학년을 '같은 학년끼리 최대한'으로 두면 되는 만큼만 묶습니다."));
+  }
+  return out;
+}
+</script>
+<script id="files">
+function readCsv(t){
+  t=t.replace(/^\ufeff/,'');const d=t.split('\n')[0].includes('\t')?'\t':',',rows=[[]];let c='',q=false;
+  for(let i=0;i<t.length;i++){const x=t[i];
+    if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+    else if(x==='"'&&!c)q=true;else if(x===d){rows.at(-1).push(c);c=''}
+    else if(x==='\n'){rows.at(-1).push(c);c='';rows.push([])}else if(x!=='\r')c+=x}
+  rows.at(-1).push(c);return rows;
+}
+async function readXlsx(buf){
+  const v=new DataView(buf),u=new Uint8Array(buf),dec=new TextDecoder(),files={};
+  let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('엑셀(.xlsx) 파일이 아니거나 암호가 걸려 있습니다.');
+  let p=v.getUint32(e+16,true);
+  for(let n=v.getUint16(e+10,true);n--;){
+    const nl=v.getUint16(p+28,true);
+    files[dec.decode(u.subarray(p+46,p+46+nl))]={m:v.getUint16(p+10,true),size:v.getUint32(p+20,true),at:v.getUint32(p+42,true)};
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  const xml=async name=>{const f=files[name];if(!f)return null;
+    const s=f.at+30+v.getUint16(f.at+26,true)+v.getUint16(f.at+28,true);let b=new Blob([u.subarray(s,s+f.size)]);
+    const t=await new Response(f.m?b.stream().pipeThrough(new DecompressionStream('deflate-raw')):b).text();
+    return new DOMParser().parseFromString(t,'application/xml')};
+  const all=(n,t)=>n?[...n.getElementsByTagNameNS('*',t)]:[];
+  const text=n=>all(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const ss=all(await xml('xl/sharedStrings.xml'),'si').map(text),rel={};
+  all(await xml('xl/_rels/workbook.xml.rels'),'Relationship').forEach(r=>rel[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const out=[];
+  for(const s of all(await xml('xl/workbook.xml'),'sheet')){
+    const id=[...s.attributes].find(a=>a.localName==='id'&&a.name!=='id')?.value,t=rel[id]||'';
+    const doc=await xml(t[0]==='/'?t.slice(1):'xl/'+t);if(!doc)continue;
+    out.push({name:s.getAttribute('name'),rows:all(doc,'row').map(r=>{const row=[];
+      all(r,'c').forEach((c,i)=>{const ref=(c.getAttribute('r')||'').match(/^[A-Z]+/),k=ref?[...ref[0]].reduce((a,x)=>a*26+x.charCodeAt(0)-64,0)-1:i,ty=c.getAttribute('t');
+        row[k]=ty==='inlineStr'?text(c):ty==='s'?ss[+all(c,'v')[0]?.textContent]??'':all(c,'v')[0]?.textContent??''});
+      return Array.from(row,x=>x??'')})});
+  }
+  return out;
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL=['#2563eb','#e2551d','#0f9f6e','#c026a3','#d09a00','#0891b2','#7c3aed','#64748b'],KEY='team-maker-v1';
+let covered=true,busy=false,tok=0,at=-1;
+let roster=[],teams=[],lock=[],past=[],pick=null,dl=null;
+const OPT=['size','rest','school','girl','prog','plan','grade'];
+const opt=()=>({size:+$('o-size').value,rest:$('o-rest').value,school:$('o-school').value==='1',girl:$('o-girl').value==='1',prog:$('o-prog').value,plan:$('o-plan').value==='1',grade:$('o-grade').value});
+const active=()=>roster.filter(s=>s.on);
+const color=s=>COL[[...new Set(roster.map(x=>x.school))].indexOf(s)%COL.length];
+const noAb=()=>$('h-ab').checked;
+const state=()=>({covered,hide:[noAb(),$('h-op').checked,$('h-st').checked,$('h-snd').checked],roster,ids:teams.map(t=>t.map(s=>s.id)),lock,o:OPT.map(k=>$('o-'+k).value),url:$('url').value,tab:$('tab').value});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}};
+const put=d=>{if(!d)return;covered=d.covered??true;if(d.hide){[$('h-ab').checked,$('h-op').checked]=d.hide;$('h-st').checked=d.hide[2]??true;$('h-snd').checked=d.hide[3]??true}roster=d.roster||[];const m=new Map(roster.map(s=>[s.id,s]));teams=(d.ids||[]).map(t=>t.map(i=>m.get(i)).filter(Boolean));lock=d.lock||[];(d.o||[]).forEach((v,i)=>$('o-'+OPT[i]).value=v);if(d.url)$('url').value=d.url;if(d.tab)$('tab').value=d.tab};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').style.color=bad?'var(--bad)':''};
+let lastO=null;const mark=()=>{past.push({c:covered,t:teams.map(t=>[...t]),l:[...lock],on:roster.filter(s=>s.on).map(s=>s.id),o:lastO});if(past.length>30)past.shift()};
+
+function parse(rows){
+  const h=rows.findIndex(r=>r.some(c=>/학생명|이름|성명/.test(c)));
+  if(h<0)throw Error("제목 줄에서 '학생명'을 찾지 못했습니다. 제목 줄까지 포함해 주세요.");
+  const H=rows[h].map(c=>String(c).replace(/\s/g,'')),at=r=>H.findIndex(c=>r.test(c));
+  const ix={school:at(/학교/),name:at(/학생명|이름|성명/),grade:at(/학년/),plan:at(/기획/),prog:at(/프로그래밍|코딩/),sex:at(/성별/)};
+  const miss=Object.entries({school:'학교',grade:'학년',plan:'기획능력',prog:'프로그래밍 능력',sex:'성별'}).filter(([k])=>ix[k]<0).map(x=>x[1]);
+  if(miss.length)throw Error('다음 항목이 없습니다: '+miss.join(', '));
+  const out=rows.slice(h+1).filter(r=>String(r[ix.name]??'').trim()).map((r,i)=>{const g=k=>String(r[ix[k]]??'').trim();
+    let gr=g('grade'),sx=g('sex');if(/^\d$/.test(gr))gr+='학년';sx=/^(여|F)/i.test(sx)?'여':/^(남|M)/i.test(sx)?'남':sx;
+    return{id:i+1,on:true,school:g('school'),name:g('name'),grade:gr,plan:g('plan'),prog:g('prog'),sex:sx}});
+  if(!out.length)throw Error('학생이 한 명도 없습니다.');
+  return out;
+}
+function take(rows,from){
+  roster=parse(rows);teams=[];lock=[];past=[];pick=null;
+  const odd=roster.filter(s=>!LV[s.plan]||!LV[s.prog]||!['남','여'].includes(s.sex)||!s.school||!s.grade);
+  say(`${from}: ${roster.length}명을 가져왔습니다.`+(odd.length?` 빈칸이나 알 수 없는 값이 있는 학생: ${odd.map(s=>s.name).join(', ')}`:''),odd.length>0);
+  make();
+}
+async function load(){
+  const id=($('url').value.match(/\/d\/([\w-]+)/)||[])[1];if(!id)return say('구글 시트 주소를 확인해 주세요.',1);
+  $('load').disabled=true;say('구글 시트에서 불러오는 중입니다. 허용을 묻는 창이 뜨면 허용해 주세요.');
+  try{
+    const m=await window.claude?.use?.('mcp');if(!m)throw{code:'none'};
+    const r=await m.callTool('Google Sheets','get_values',{spreadsheetId:id,range:`'${$('tab').value.trim().replace(/'/g,"''")}'!A1:Z500`});
+    let p=r.payload;if(typeof p==='string')p=JSON.parse(p);
+    take(p.values||[],'구글 시트');
+  }catch(e){
+    say((e&&e.code)?'시트를 불러오지 못했습니다. 아래 칸에 명단을 붙여 넣어도 됩니다.':(e.message||'시트를 불러오지 못했습니다.'),1);
+    if(!roster.length)$('count').textContent='명단이 아직 없습니다. 아래에서 가져와 주세요';
+  }
+  $('load').disabled=false;
+}
+async function openFile(f){
+  try{
+    const buf=await f.arrayBuffer();
+    if(/\.xlsx$/i.test(f.name)){
+      const sh=await readXlsx(buf),tab=$('tab').value.trim();sh.sort((a,b)=>(b.name===tab)-(a.name===tab));
+      let err=null;for(const s of sh){try{parse(s.rows)}catch(e){err=err||e;continue}return take(s.rows,`${f.name} (${s.name})`)}
+      throw err||Error('파일에 시트가 없습니다.');
+    }
+    if(!/\.(csv|tsv|txt)$/i.test(f.name))throw Error('.xlsx 또는 .csv 파일을 골라 주세요.');
+    let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('euc-kr').decode(buf)}
+    take(readCsv(t),f.name);
+  }catch(e){say(e.message||'파일을 읽지 못했습니다.',1)}
+}
+function make(){
+  if(active().length<2)return draw();
+  const o=opt(),keep=teams.map((t,i)=>lock[i]?t:null);
+  if(teams.length)mark();
+  const r=solve(active(),o,keep),kept=keep.filter(Boolean);let k=0;
+  const n=kept.length+r.teams.length,next=[],nl=[];
+  for(let i=0;i<n;i++){if(keep[i]){next[i]=keep[i];nl[i]=true}else if(k<r.teams.length){next[i]=r.teams[k++];nl[i]=false}}
+  keep.forEach((t,i)=>{if(t&&i>=n){next.push(t);nl.push(true)}});
+  teams=next.filter(Boolean);lock=teams.map((_,i)=>!!nl[i]);pick=null;covered=true;draw();
+}
+function draw(){
+  document.body.classList.toggle('noab',noAb());document.body.classList.toggle('noop',$('h-op').checked);
+  const a=active(),o=opt(),sz=teamSizes(a.length,o),c=cnt(sz,x=>x);
+  $('count').textContent=roster.length?`참가 ${a.length}명 · ${Object.keys(c).sort((x,y)=>y-x).map(k=>`${k}명 모둠 ${c[k]}개`).join(', ')}`:'명단이 아직 없습니다. 아래에서 가져와 주세요';
+  $('go').textContent=teams.length?'다시 섞기':'모둠 짜기';$('go').disabled=a.length<2;
+  $('undo').disabled=!past.length;$('start').textContent=busy?'바로 보기':'▶ 시작';['start','draw','show','copy','csv'].forEach(i=>$(i).disabled=!teams.length);
+  if(teams.length){
+    const R=teams.map(t=>issues(t,o)),n=teams.length,sum=k=>R.reduce((x,r)=>x+r[k],0),S=[],one=(cl,t)=>S.push(`<span class="${cl}">${t}</span>`);
+    if(o.school)one(sum('dup')?'bad':'ok','학교 겹침 '+sum('dup')+'건');
+    if(o.girl)one(sum('girl')?'bad':'ok',`남학생만 있는 모둠 ${sum('girl')}개`);
+    if(o.prog!=='0'&&!noAb()){const t=n-sum('top'),m=sum('top')-sum('skill');one(o.prog==='top'&&t<n?'bad':'ok',`프로그래밍 상 ${t}/${n}`);if(o.prog==='fall'&&t<n)one(sum('skill')?'bad':'ok',`중상으로 채운 모둠 ${m}개`)}
+    if(o.plan&&!noAb())one('mid',`기획 상 있는 모둠 ${teams.filter(t=>t.some(s=>s.plan==='상')).length}/${n}`);
+    if(o.grade==='even'){const q=gradeRatio(a);one('mid',`학년이 고른 모둠 ${teams.filter(t=>gradeGap(t,q).every(d=>d<1)).length}/${n}`)}
+    one('mid',`한 학년만 있는 모둠 ${teams.filter(t=>new Set(t.map(s=>s.grade)).size===1).length}/${n}`);
+    $('sum').innerHTML=S.join('');
+    const P=pick&&roster.find(s=>s.id===pick);
+    const hid=covered&&(busy||$('h-st').checked);
+    $('tip').textContent=hid?(busy?'':"'시작'을 누르면 모둠이 공개됩니다."):P?`${P.name} 학생과 맞바꿀 학생을 누르세요. 다시 누르면 취소됩니다.`:"두 학생을 차례로 누르면 자리를 맞바꿉니다. '고정'한 모둠은 다시 섞어도 그대로 남습니다.";
+    const v=(k,x)=>LV[x]>=4?`<u>${k} ${esc(x)}</u>`:`${k} ${esc(x)}`;
+    $('teams').innerHTML=teams.map((t,i)=>{const r=R[i],w=[];if(hid)return`<section class="team"><header><h3>${i+1}모둠</h3><button data-lock="${i}" aria-pressed="${!!lock[i]}">${lock[i]?'고정됨':'고정'}</button></header>${t.map(()=>'<div class="st q"><i></i><b>?</b><span class="me">…</span></div>').join('')}</section>`;if(r.dup)w.push('같은 학교 학생이 있음');if(r.girl)w.push('남학생만 있음');if(!noAb()&&(o.prog==='top'?r.top:o.prog==='fall'&&r.skill))w.push('프로그래밍 기준 미달');
+      return`<section class="team"><header><h3>${i+1}모둠</h3><button data-lock="${i}" aria-pressed="${!!lock[i]}">${lock[i]?'고정됨':'고정'}</button></header>${t.map(s=>`<button class="st" data-id="${s.id}" aria-pressed="${pick===s.id}" style="--c:${color(s.school)}"><i></i><b>${esc(s.name)}</b><span class="ab">${v('프로그래밍',s.prog)}</span><span class="me">${esc(s.school)} · ${esc(s.grade)}<em class="ab"> · ${esc(s.sex)}</em></span><span class="ab">${v('기획',s.plan)}</span></button>`).join('')}${w.length?`<p class="warn">${w.join(', ')}</p>`:''}</section>`}).join('');
+  }else{$('sum').textContent='';$('tip').textContent='';$('teams').innerHTML=`<p class="empty" style="grid-column:1/-1">${roster.length?"'모둠 짜기'를 눌러 주세요":'명단이 들어오면 여기에 모둠이 놓입니다'}</p>`}
+  $('chk').innerHTML=a.length?check(a,o).filter(x=>!noAb()||!x.h.startsWith('프로그래밍')).map(x=>`<li class="${x.ok?'ok':'bad'}"><b>${esc(x.h)}</b>${esc(x.d)}</li>`).join(''):'<li>명단을 가져오면 조건별로 가능한지 알려 드립니다.</li>';
+  const sel=(s,k,vs)=>`<select data-e="${s.id}" data-k="${k}" aria-label="${esc(s.name)} ${k==='plan'?'기획능력':k==='prog'?'프로그래밍 능력':'성별'}">${(vs.includes(s[k])?vs:[s[k],...vs]).map(x=>`<option${x===s[k]?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  $('rows').innerHTML=roster.map(s=>`<tr class="${s.on?'':'out'}"><td><input type="checkbox" data-on="${s.id}" ${s.on?'checked':''} aria-label="${esc(s.name)} 참가"></td><td>${esc(s.name)}</td><td>${esc(s.school)}</td><td>${esc(s.grade)}</td><td>${sel(s,'plan',Object.keys(LV))}</td><td>${sel(s,'prog',Object.keys(LV))}</td><td>${sel(s,'sex',['남','여'])}</td></tr>`).join('');
+  lastO=OPT.map(k=>$('o-'+k).value);save();
+}
+function attend(s,on){
+  if(!teams.length){s.on=on;return draw()}
+  mark();s.on=on;pick=null;
+  if(on){const i=place(teams,s,opt());teams[i]=[...teams[i],s];say(`${s.name} 학생을 ${i+1}모둠에 넣었습니다. 다른 모둠은 그대로입니다.`)}
+  else{const i=teams.findIndex(t=>t.includes(s));
+    if(i>=0){teams[i]=teams[i].filter(x=>x!==s);const n=teams[i].length;
+      say(`${s.name} 학생을 ${i+1}모둠에서 뺐습니다. ${n?`${i+1}모둠은 ${n}명이 되었고 다른 모둠은 그대로입니다.`:'빈 모둠은 없앴습니다.'}`);
+      if(!n){teams.splice(i,1);lock.splice(i,1)}}}
+  draw();$('rows').querySelector(`[data-on="${s.id}"]`)?.focus({preventScroll:true});
+}
+// 효과음: 소리 파일 없이 브라우저가 직접 만듦
+let ac=null,out=null,hiss=null,lift=0;
+function audio(){
+  if(!ac){
+    ac=new AudioContext();out=ac.createDynamicsCompressor();out.threshold.value=-20;out.ratio.value=6;out.attack.value=.004;out.release.value=.12;
+    const g=ac.createGain(),w=ac.createWaveShaper();g.gain.value=2.2;
+    w.curve=Float32Array.from({length:2049},(_,i)=>.95*Math.tanh((i/1024-1)*1.6)/Math.tanh(1.6)); // 크게 키우되 찢어지지 않게
+    out.connect(g).connect(w).connect(ac.destination);
+    hiss=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  if(ac.state==='suspended')ac.resume();
+}
+const env=(t,len,vol,up=.006)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+up);g.gain.exponentialRampToValueAtTime(.0001,t+len);g.connect(out);return g};
+const tone=(f,t,len,vol,type='sawtooth',to=f)=>{const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);o.connect(env(t,len,vol));o.start(t);o.stop(t+len+.02)};
+const noise=(t,len,vol,hz,type='highpass',up)=>{const n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=hiss;f.type=type;f.frequency.value=hz;n.connect(f).connect(env(t,len,vol,up));n.start(t);n.stop(t+len+.02)};
+const kick=(t,v=.9)=>tone(170,t,.22,v,'sine',42),snare=(t,v=.45)=>{noise(t,.16,v,1500);tone(220,t,.1,v*.6,'triangle',120)},crash=(t,v=.4)=>noise(t,1.5,v,5000);
+const brass=(f,t,len,v=.2)=>{tone(f,t,len,v);tone(f*1.006,t,len,v);tone(f/2,t,len,v*.7,'square')};
+const key=n=>Math.pow(2,n/12);
+function snd(kind){
+  if(!$('h-snd').checked)return;
+  try{
+    audio();const t=ac.currentTime+.01,k=key(lift);
+    if(kind==='count'){kick(t,1);crash(t,.2);brass(330,t,.4,.22);noise(t+.3,.45,.22,900,'bandpass',.42)}
+    if(kind==='go'){kick(t,1);crash(t,.45);tone(300,t,.5,.3,'sawtooth',1800);[523,659,784].forEach(f=>brass(f,t+.05,.5,.13))}
+    if(kind==='hit'){kick(t,1);snare(t,.5);tone(784*k,t,.2,.4,'square');tone(1175*k,t+.06,.22,.35,'square')}
+    if(kind==='team'){kick(t,1);crash(t,.4);[523,659,784,1047].forEach((f,i)=>brass(f*k,t+i*.07,i===3?.55:.16,.2))}
+    if(kind==='win'){
+      kick(t,1);crash(t,.5);
+      [[523,0],[523,.14],[523,.28],[784,.42],[659,.7],[784,.84],[1047,1.12]].forEach(([f,a])=>{brass(f,t+a,.32,.22);brass(f*.75,t+a,.32,.1);kick(t+a,.6)});
+      for(let i=0;i<8;i++)snare(t+1.4+i*.055,.15+i*.05);
+      [523,659,784,1047,1319].forEach(f=>brass(f,t+1.88,2.2,.12));kick(t+1.88,1);crash(t+1.88,.6);
+      noise(t+1.6,2.9,.4,1100,'bandpass',.7);noise(t+1.6,2.9,.25,2300,'bandpass',.9); // 환호
+      for(let i=0;i<6;i++)tone(700+Math.random()*500,t+1.9+i*.28,.3,.12,'sine',1700+Math.random()*700); // 휘파람
+    }
+  }catch(e){}
+}
+// 이름이 도는 동안의 비트. my가 바뀌면 멈춤
+function beat(my){
+  if(!$('h-snd').checked)return;
+  try{audio()}catch(e){return}
+  const S=60/138/4,bass=[0,0,12,0,0,12,0,12,3,3,15,3,5,5,17,7],arp=[0,7,12,15,19,15,12,7];let n=0,next=ac.currentTime+.05;
+  const go=()=>{
+    if(my!==tok||!busy)return clearInterval(h);
+    if(next<ac.currentTime)next=ac.currentTime+.02;
+    for(;next<ac.currentTime+.15;next+=S,n++){const i=n%16,k=key(lift);
+      if(i%4===0)kick(next,.85);if(i%8===4)snare(next,.4);noise(next,.04,i%4===2?.28:.12,8000);
+      tone(82.4*k*key(bass[i]),next,S*.95,.32);tone(659*k*key(arp[i%8]-12),next,S*.8,.12,'square');
+    }
+  };
+  const h=setInterval(go,40);go();
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),settle=()=>{tok++;busy=false};
+const fill=(e,s)=>{e.querySelector('b').textContent=s.name;e.querySelector('span').textContent=`${s.school} · ${s.grade}`;e.style.setProperty('--c',color(s.school));e.classList.remove('q');e.classList.add('pop')};
+// 이름이 빠르게 돌다가 한 명씩 멈춤. 도중에 멈추면 false
+async function roll(groups,before){
+  const my=++tok,names=active().map(s=>s.name),all=groups.flat();busy=true;lift=groups.length>1?0:Math.max(0,at)%8;beat(my);
+  const tm=setInterval(()=>{if(my!==tok)return clearInterval(tm);all.forEach(([e])=>{if(e.classList.contains('q'))e.querySelector('b').textContent=names[Math.floor(Math.random()*names.length)]})},70);
+  for(const g of groups){before?.(g);if(groups.length>1)lift=groups.indexOf(g)%8;for(let k=0;k<g.length;k++){await wait(k===g.length-1?900:k?380:600);if(my!==tok)return false;fill(...g[k]);snd(k===g.length-1?'team':'hit')}}
+  clearInterval(tm);busy=false;return true;
+}
+function freeze(on){document.querySelectorAll('.opts,.hide,.low,#teams,.acts button:not(#start)').forEach(e=>e.inert=on)}
+function confetti(){
+  snd('win');
+  for(let i=0;i<120;i++){const e=document.createElement('i');e.className='bit';e.style.cssText=`left:${Math.random()*100}vw;background:${COL[i%COL.length]};--d:${2+Math.random()*2}s;--w:${Math.random()*.8}s;--x:${Math.random()*200-100}px`;document.body.append(e);setTimeout(()=>e.remove(),5000)}
+}
+function finish(party){settle();covered=false;$('cd').hidden=true;freeze(false);draw();if(party){scrollTo({top:0,behavior:'smooth'});confetti()}}
+async function launch(){
+  if(busy)return finish();
+  covered=true;busy=true;const my=++tok;pick=null;freeze(true);draw();
+  $('cd').hidden=false;
+  for(const n of [3,2,1]){$('cd').innerHTML=`<b>${n}</b>`;snd('count');await wait(800);if(my!==tok)return}
+  $('cd').hidden=true;snd('go');
+  const cards=[...$('teams').children],groups=cards.map((c,i)=>[...c.querySelectorAll('.st')].map((e,j)=>[e,teams[i][j]]));
+  const ok=await roll(groups,g=>{const c=g[0][0].closest('.team');cards.forEach(x=>x.classList.toggle('now',x===c));c.scrollIntoView({block:'center',behavior:'smooth'})});
+  if(ok)finish(true);
+}
+function stage(spin){
+  const n=teams.length,t=teams[at];
+  $('s-pos').textContent=at<0?`모두 ${n}개 모둠`:`${at+1} / ${n}`;
+  $('s-body').innerHTML=t?`<h2>${at+1}모둠</h2><ul>${t.map(s=>spin?'<li class="q"><b>?</b><span>…</span></li>':`<li><b>${esc(s.name)}</b><span>${esc(s.school)} · ${esc(s.grade)}</span></li>`).join('')}</ul>`:'<h2>모둠 발표</h2>';
+  $('s-prev').disabled=at<0;$('s-next').textContent=at<0?'▶ 시작':at<n-1?`${at+2}모둠 공개`:'전체 모둠 보기';
+  if(t&&spin)roll([[...$('s-body').querySelectorAll('li')].map((e,j)=>[e,t[j]])]);
+}
+function step(d){
+  if(busy){settle();if(d>0)return stage()}
+  if(d>0&&at>=teams.length-1){covered=false;$('stage').close();if(!document.body.classList.contains('show'))$('show').click();else draw();scrollTo(0,0);confetti();return}
+  at=Math.max(-1,at+d);stage(d>0);$('s-next').focus();
+}
+const grid=()=>{const G=[['모둠','학교명','학생명','학년','기획능력','프로그래밍 능력','성별'],...teams.flatMap((t,i)=>t.map(s=>[i+1+'모둠',s.school,s.name,s.grade,s.plan,s.prog,s.sex]))];return document.body.classList.contains('show')?G.map(r=>r.slice(0,4)):noAb()?G.map(r=>r.filter((_,i)=>i!==4&&i!==5)):G};
+const flash=(b,t)=>{const x=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;setTimeout(()=>b.textContent=x,1800)};
+
+$('go').onclick=make;
+$('h-ab').onchange=$('h-op').onchange=$('h-st').onchange=draw;
+$('start').onclick=launch;
+$('h-snd').onchange=()=>{save();snd('hit')};
+$('draw').onclick=async()=>{at=-1;stage();try{await Promise.race([document.documentElement.requestFullscreen?.(),new Promise(r=>setTimeout(r,1000))])}catch(e){}if(!$('stage').open)$('stage').showModal();$('s-next').focus()};
+$('s-next').onclick=()=>step(1);$('s-prev').onclick=()=>step(-1);
+$('s-close').onclick=()=>$('stage').close();
+$('stage').onclose=()=>{settle();if(document.fullscreenElement&&at<teams.length-1)document.exitFullscreen()};
+$('stage').onkeydown=e=>{const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();step(d)}};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)await openFile(f);e.target.value=''};
+$('undo').onclick=()=>{const p=past.pop();if(p){covered=p.c;teams=p.t;lock=p.l;roster.forEach(s=>s.on=p.on.includes(s.id));p.o?.forEach((v,i)=>$('o-'+OPT[i]).value=v);pick=null;draw()}};
+$('show').onclick=()=>{const on=document.body.classList.toggle('show');$('show').setAttribute('aria-pressed',on);$('show').textContent=on?'편성 화면으로':'발표용 화면';pick=null;draw()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(grid().map(r=>r.join('\t')).join('\n'));flash($('copy'),'복사했습니다')}catch(e){flash($('copy'),'복사하지 못했습니다')}};
+$('csv').onclick=async()=>{try{const q=c=>{c=String(c);if(/^[=+@-]/.test(c))c="'"+c;return'"'+c.replace(/"/g,'""')+'"'};const data='\ufeff'+grid().map(r=>r.map(q).join(',')).join('\r\n');
+  if(dl)await dl.save({filename:'해커톤_모둠편성.csv',data});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download='해커톤_모둠편성.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+  flash($('csv'),'저장했습니다')}catch(e){if(e?.code!=='declined')flash($('csv'),'저장하지 못했습니다')}};
+$('teams').onclick=e=>{
+  const l=e.target.closest('[data-lock]'),b=e.target.closest('[data-id]');
+  if(l){lock[+l.dataset.lock]=!lock[+l.dataset.lock];draw();return}
+  if(!b)return;const id=+b.dataset.id;
+  if(!pick)pick=id;else if(pick===id)pick=null;else{
+    const f=x=>{for(let i=0;i<teams.length;i++){const j=teams[i].findIndex(s=>s.id===x);if(j>=0)return[i,j]}},[a,i]=f(pick),[c,j]=f(id);
+    mark();[teams[a][i],teams[c][j]]=[teams[c][j],teams[a][i]];pick=null}
+  draw();$('teams').querySelector(`[data-id="${id}"]`)?.focus({preventScroll:true});
+};
+OPT.forEach(k=>$('o-'+k).onchange=()=>{if((k==='size'||k==='rest')&&teams.length){mark();lock=[];teams=[]}make()});
+$('rows').onchange=e=>{const d=e.target.dataset,s=roster.find(x=>x.id===+(d.on||d.e));if(!s)return;if(d.on)attend(s,e.target.checked);else{s[d.k]=e.target.value;draw()}};
+$('load').onclick=load;
+$('use').onclick=()=>{try{take($('paste').value.split(/\r?\n/).map(l=>l.split('\t')),'붙여 넣은 명단');$('paste').value=''}catch(e){say(e.message,1)}};
+$('wipe').onclick=()=>{roster=[];teams=[];lock=[];past=[];pick=null;$('paste').value='';draw();try{localStorage.removeItem(KEY)}catch(e){}say('이 브라우저에 저장된 명단을 지웠습니다.')};
+const LOCAL=!window.claude;if(LOCAL){$('load').disabled=true;$('local').hidden=false;$('csv').hidden=false}
+const start=d=>{try{put(d?.o?d:JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}if(roster.length||LOCAL)draw();else load()};
+window.claude?.hot?.snapshot(state);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+window.claude?.use?.('downloads').then(d=>{dl=d;$('csv').hidden=!d});
+}
+</script>
+</body>
+</html>
